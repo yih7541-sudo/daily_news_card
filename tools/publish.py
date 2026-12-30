@@ -8,6 +8,7 @@ import datetime as dt
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -69,6 +70,19 @@ def check(e):
         for i, it in enumerate(items, 1):
             need(text(it.get("t")) and text(it.get("b")), f"{sec} {i}번: t 또는 b 없음")
             links(it.get("s"), f"{sec} {i}번")
+    # 말투: 뉴스 앵커체(~했습니다)만. 필요·주요·수요 같은 명사는 걸리지 않는다
+    def tone(x, where):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k not in ("s", "u"):
+                    tone(v, f"{where}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x, 1):
+                tone(v, f"{where}[{i}]")
+        elif isinstance(x, str):
+            bad = re.findall(r"\S*(?:[어아해에예돼봐줘와워나가서내세져려혀쳐여겨켜춰커러대네군]요|죠)(?![가-힣])", x)
+            need(not bad, f"{where}: '~요' 말투 {bad[:5]} → '~습니다'로")
+    tone(e, "회차")
     return err
 
 

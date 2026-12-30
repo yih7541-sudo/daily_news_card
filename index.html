@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="2">
+<meta name="build" content="3">
 <title>데일리 뉴스</title>
 <style>
 :root{--bg:#fff;--soft:#f4f5f7;--fg:#16191f;--mut:#646b78;--line:#e2e5ea;--ac:#1f4e8c;--star:#d0342c;
@@ -133,19 +133,19 @@ async function render(keep){
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('tabs').hidden=view!=='read'||!index.editions.length;$('tabs').style.display=$('tabs').hidden?'none':'';
   if(view==='read'){
-    if(!index.editions.length){$('ti').textContent='데일리 뉴스';out.push(empty('아직 받은 회차가 없어요. 평일 아침·저녁에 새 회차가 올라와요.','새 회차 확인',sync))}
+    if(!index.editions.length){$('ti').textContent='데일리 뉴스';out.push(empty('아직 받은 회차가 없습니다. 평일 아침·저녁에 새 회차가 올라옵니다.','새 회차 확인',sync))}
     else{
       if(!index.editions.some(e=>e.key===cur))cur=index.editions[0].key;
       const want=cur;ed=await loadEd(cur);if(want!==cur||view!=='read')return;
       const meta=index.editions.find(e=>e.key===cur);
       $('ti').textContent=meta.label+' '+meta.edition;
-      if(!ed)out.push(empty('이 회차를 아직 받지 못했어요.','다시 받기',sync));
+      if(!ed)out.push(empty('이 회차를 아직 받지 못했습니다.','다시 받기',sync));
       else{
         if(!read.includes(cur)){read=[cur,...read].slice(0,30);store.set('read',read)}
         const s=ed[tab]||{items:[]};
         if(tab==='stock'){out.push(el('p','sum',ed.summary),...macro(s))}
         s.items.forEach((it,i)=>out.push(card(tab,it,i+1,{key:cur,label:meta.label+' '+meta.edition})));
-        if(!s.items.length)out.push(empty('이번 회차에는 이 섹션이 없어요.'));
+        if(!s.items.length)out.push(empty('이번 회차에는 이 섹션이 없습니다.'));
         if(tab==='stock')out.push(el('p','foot','투자 판단은 본인 몫이며, 금융 자문이 아닙니다.'));
       }
     }
@@ -156,13 +156,13 @@ async function render(keep){
       const b=el('button','ed'),t=el('b','',e.edition+'판');b.append(t);
       if(!read.includes(e.key))b.append(el('span','new','안 읽음'));
       b.append(el('span','',e.summary));b.onclick=()=>open(e.key);out.push(b)});
-    if(!index.editions.length)out.push(empty('아직 받은 회차가 없어요.','새 회차 확인',sync));
-    else out.push(el('p','foot','지난 회차는 이틀이 지나면 지워져요. 북마크한 기사는 남아요.'));
-    if(A&&!A.notifOn())out.push(empty('새 회차 알림이 꺼져 있어요.','알림 켜기',()=>A.askNotif()));
+    if(!index.editions.length)out.push(empty('아직 받은 회차가 없습니다.','새 회차 확인',sync));
+    else out.push(el('p','foot','지난 회차는 이틀이 지나면 지워집니다. 북마크한 기사는 남습니다.'));
+    if(A&&!A.notifOn())out.push(empty('새 회차 알림이 꺼져 있습니다.','알림 켜기',()=>A.askNotif()));
   }else{
     $('ti').textContent='북마크';
     marks.forEach(k=>out.push(card(k.sec,k.it,0,{id:k.id,label:k.label,tag:k.label+' · '+SEC.find(s=>s[0]===k.sec)[1]})));
-    if(!marks.length)out.push(empty('기사 제목 옆의 책갈피를 누르면 여기에 모여요.'));
+    if(!marks.length)out.push(empty('기사 제목 옆의 책갈피를 누르면 여기에 모입니다.'));
   }
   out.push(el('p','foot','© 2026 유일한'));
   m.replaceChildren(...out);scrollTo(0,y);
