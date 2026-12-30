@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="1">
+<meta name="build" content="2">
 <title>데일리 뉴스</title>
 <style>
 :root{--bg:#fff;--soft:#f4f5f7;--fg:#16191f;--mut:#646b78;--line:#e2e5ea;--ac:#1f4e8c;--star:#d0342c;
---sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
---serif:"Noto Serif","Noto Serif KR",Georgia,serif}
+--sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif
+}
 @media (prefers-color-scheme:dark){:root{--bg:#111318;--soft:#1b1e25;--fg:#e8eaef;--mut:#9aa1af;--line:#2b2f39;--ac:#8fb6ea;--star:#ff7a70;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-main{max-width:720px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inset-bottom))}
+main{touch-action:pan-y;min-height:calc(100vh - 100px);max-width:720px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .top>div{max-width:720px;margin:0 auto;padding:12px 18px 0}
 .h{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding-bottom:8px}
@@ -44,9 +44,6 @@ details{margin-top:10px}summary{color:var(--ac);font-size:14px;font-weight:600;p
 details p{margin:0;font-size:15px;color:var(--mut)}
 .src{margin-top:10px;display:flex;flex-direction:column}
 .src a{color:var(--mut);font-size:13px;line-height:1.5;padding:7px 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.en{font-family:var(--serif);word-break:normal;line-height:1.7}
-.en h3{font-size:20px}.en .by{font:13px/1.5 var(--sans);color:var(--mut)}
-.en ul{margin:8px 0 0;padding-left:20px}.en li{margin:4px 0}.en .q{font-style:italic;font-size:18px}
 .ed{display:block;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}
 .ed b{font-size:17px}.ed span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .ed .new{display:inline;color:var(--star);font-size:12px;font-weight:700;margin-left:8px}
@@ -65,13 +62,13 @@ nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
 <script>
 'use strict';
 const A=window.App||null, $=id=>document.getElementById(id);
-const SEC=[['stock','주식'],['politics','정치'],['world','세계'],['opinion','Deep Read']];
+const SEC=[['stock','주식'],['politics','정치'],['world','세계']];
 const parse=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
 const store={
   get(k,d){let s=null;try{s=A?A.load(k):localStorage.getItem('dn-'+k)}catch(e){}return parse(s,d)},
   set(k,v){try{A?A.save(k,JSON.stringify(v)):localStorage.setItem('dn-'+k,JSON.stringify(v))}catch(e){}}
 };
-let index={editions:[]},view='read',tab='stock',cur=null,ed=null,marks=store.get('marks',[]),read=store.get('read',[]),pos={},syncing=false;
+let index={editions:[]},view='read',tab='stock',cur=null,ed=null,marks=store.get('marks',[]).filter(k=>SEC.some(s=>s[0]===k.sec)),read=store.get('read',[]),pos={},syncing=false;
 const cache={};
 
 // ── 데이터: 앱에서는 기기에 저장된 파일, 웹에서는 직접 받아오기
@@ -104,7 +101,7 @@ function star(id,make){
   paint();return b;
 }
 function card(sec,it,no,from){
-  const en=sec==='opinion',a=el('article',en?'en':'');
+  const a=el('article');
   if(from.tag)a.append(el('p','tag',from.tag));
   if(it.tag)a.append(el('p','tag',it.tag));
   const r=el('div','r'),h=el('h3');
@@ -112,17 +109,10 @@ function card(sec,it,no,from){
   h.append(it.t);
   const id=from.id||from.key+'|'+sec+'|'+it.t;
   r.append(h,star(id,()=>({id,sec,it,label:from.label})));a.append(r);
-  if(en){
-    a.append(el('p','by',it.a),el('p','m',it.w),el('p','',it.b));
-    if((it.k||[]).length){const u=el('ul');it.k.forEach(k=>u.append(el('li','',k)));a.append(u)}
-    if(it.q)a.append(el('p','q','“'+it.q.replace(/^["“]|["”]$/g,'')+'”'));
-    a.append(links([{t:'Read the original',u:it.u}]));
-  }else{
-    a.append(el('p','',it.b));
-    if(it.m)a.append(el('p','m',it.m));
-    if(it.bg){const d=el('details');d.append(el('summary','',sec==='politics'?'배경·맥락 보기':'맥락 보기'),el('p','',it.bg));a.append(d)}
-    a.append(links(it.s));
-  }
+  a.append(el('p','',it.b));
+  if(it.m)a.append(el('p','m',it.m));
+  if(it.bg){const d=el('details');d.append(el('summary','',sec==='politics'?'배경·맥락 보기':'맥락 보기'),el('p','',it.bg));a.append(d)}
+  a.append(links(it.s));
   return a;
 }
 function macro(s){
@@ -202,6 +192,29 @@ window.onSync=async ok=>{
 SEC.forEach(([k,n])=>{const b=el('button','',n);b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{if(tab===k)scrollTo(0,0);else go('read',k)};$('tabs').append(b)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view===b.dataset.v?scrollTo(0,0):go(b.dataset.v));
 $('st').onclick=sync;
+
+// ── 옆으로 밀어 섹션 넘기기 (화면 맨 가장자리는 폰의 뒤로가기 제스처라 비워 둠)
+(()=>{
+  const m=$('m'),still=matchMedia('(prefers-reduced-motion:reduce)');let x0,y0,t0,dx=0,on=0; // on: 0 대기, 1 가로, -1 무시
+  const at=d=>SEC[SEC.findIndex(s=>s[0]===tab)+d];
+  const put=(x,ms)=>{m.style.transition=ms?'transform '+ms+'ms ease-out,opacity '+ms+'ms':'none';m.style.transform=x?'translateX('+x+'px)':''};
+  m.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;
+    on=view!=='read'||!ed||e.touches.length>1||x0<24||x0>innerWidth-24?-1:0},{passive:true});
+  m.addEventListener('touchmove',e=>{
+    if(on<0)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;
+    if(!on){if(Math.abs(x)<10&&Math.abs(y)<10)return;on=Math.abs(x)>Math.abs(y)*1.3?1:-1;if(on<0)return}
+    dx=x;if(!still.matches)put(at(x<0?1:-1)?x:x/4);
+  },{passive:true});
+  const end=async cancel=>{
+    if(on!==1)return;on=-1;
+    const d=dx<0?1:-1,n=at(d),fast=Math.abs(dx)>30&&Date.now()-t0<250;
+    if(cancel||!n||!(fast||Math.abs(dx)>innerWidth*.25))return put(0,160);
+    await go('read',n[0]);
+    if(still.matches)return put(0);
+    put(d*innerWidth*.5);m.getBoundingClientRect();put(0,180);
+  };
+  m.addEventListener('touchend',()=>end(false));m.addEventListener('touchcancel',()=>end(true));
+})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 (async()=>{if(A)index=await loadIndex();const k=A&&A.startKey();if(k&&index.editions.some(e=>e.key===k))cur=k;await render();sync()})();
 </script>

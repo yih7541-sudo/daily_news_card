@@ -69,15 +69,6 @@ def check(e):
         for i, it in enumerate(items, 1):
             need(text(it.get("t")) and text(it.get("b")), f"{sec} {i}번: t 또는 b 없음")
             links(it.get("s"), f"{sec} {i}번")
-    ops = (e.get("opinion") or {}).get("items")
-    if not isinstance(ops, list):
-        err.append("opinion.items 없음")
-    else:
-        for i, it in enumerate(ops, 1):
-            need(all(text(it.get(k)) for k in ("t", "a", "w", "b")) and str(it.get("u", "")).startswith("http"),
-                 f"opinion {i}번: t·a·w·b·u 중 빠진 것이 있음")
-            q = it.get("q")
-            need(not q or len(q.split()) < 15, f"opinion {i}번: 인용 q는 15단어 미만")
     return err
 
 
@@ -88,6 +79,7 @@ def write(path, obj):
 def apply(e):
     ED.mkdir(exist_ok=True)
     e.pop("rev", None)
+    e.pop("opinion", None)  # Deep Read는 더 이상 올리지 않음
     e["rev"] = hashlib.sha1(json.dumps(e, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:10]
     write(ED / f"{e['key']}.json", e)
 
@@ -102,7 +94,7 @@ def apply(e):
         index.append({
             "key": x["key"], "date": x["date"], "edition": x["edition"], "label": x["label"],
             "summary": x["summary"], "rev": x["rev"],
-            "n": {s: len(x[s]["items"]) for s in ("stock", "politics", "world", "opinion")},
+            "n": {s: len(x[s]["items"]) for s in ("stock", "politics", "world")},
         })
     write(ROOT / "index.json", {"updated": int(time.time()), "editions": index})
 
@@ -115,7 +107,6 @@ def apply(e):
         "macro": e["stock"]["macro"]["lines"],
         "top3": {"period": e["stock"]["top3"]["period"], "rows": [r["n"] + " " + r["amt"] for r in e["stock"]["top3"]["rows"]]},
         "titles": {s: [i["t"] for i in e[s]["items"]] for s in ("stock", "politics", "world")},
-        "opinion": [{"t": i["t"], "u": i["u"]} for i in e["opinion"]["items"]],
     })
     seen.sort(key=lambda s: s["key"], reverse=True)
     write(seen_f, seen)
