@@ -45,13 +45,13 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadDataWithBaseURL(HOME, Store.screen(this), "text/html", "UTF-8", null);
-        CheckJob.channel(this);
-        CheckJob.schedule(this);
-        if (!CheckJob.prefs(this).getBoolean("asked", false)) askPermission();
+        Check.channel(this);
+        Check.schedule(this);
+        if (!Check.prefs(this).getBoolean("asked", false)) askPermission();
     }
 
     private void askPermission() {
-        CheckJob.prefs(this).edit().putBoolean("asked", true).apply();
+        Check.prefs(this).edit().putBoolean("asked", true).apply();
         if (Build.VERSION.SDK_INT >= 33
             && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sync() {
             new Thread() { @Override public void run() {
                 final boolean ok = Store.sync(getApplicationContext());
-                if (visible) CheckJob.markSeen(getApplicationContext());
+                if (visible) Check.markSeen(getApplicationContext());
                 runOnUiThread(new Runnable() { @Override public void run() {
                     if (!isDestroyed()) js("window.onSync&&onSync(" + ok + ")");
                 } });
