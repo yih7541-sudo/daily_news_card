@@ -139,7 +139,7 @@ def main():
         return
     for wait in (0, 5, 15, 30):
         time.sleep(wait)
-        git("fetch", "origin", "main")
+        git("fetch", "origin", "+refs/heads/main:refs/remotes/origin/main")
         git("checkout", "-q", "-B", "main", "origin/main")
         apply(e)
         git("add", "-A", "editions", "index.json", "seen.json")
