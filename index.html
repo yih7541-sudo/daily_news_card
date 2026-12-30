@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="build" content="1">
+<title>데일리 뉴스</title>
+<style>
+:root{--bg:#fff;--soft:#f4f5f7;--fg:#16191f;--mut:#646b78;--line:#e2e5ea;--ac:#1f4e8c;--star:#d0342c;
+--sans:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--serif:"Noto Serif","Noto Serif KR",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--soft:#1b1e25;--fg:#e8eaef;--mut:#9aa1af;--line:#2b2f39;--ac:#8fb6ea;--star:#ff7a70;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:0 18px calc(96px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top>div{max-width:720px;margin:0 auto;padding:12px 18px 0}
+.h{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding-bottom:8px}
+h1{font-size:22px;line-height:1.3;margin:0;font-weight:800}
+#st{font-size:12px;color:var(--mut);min-height:44px;margin:-12px -8px -12px 0;padding:0 8px;white-space:nowrap}
+.tabs{display:flex;gap:20px;margin-top:-2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:44px;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ac);border-color:var(--ac)}
+.sum{margin:18px 0 0;font-size:17px;font-weight:600;line-height:1.55}
+.box{background:var(--soft);border-radius:10px;padding:14px 16px;margin-top:16px}
+.box h2{font-size:15px;margin:0 0 6px}
+.box h2 small{font-weight:400;color:var(--mut);display:block}
+.kv{padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.kv b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.kv strong{font-weight:700}.kv .amt{color:var(--ac);font-weight:700;margin-left:6px}
+.mean{margin:8px 0 0;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+article{padding:22px 0;border-bottom:1px solid var(--line)}
+article .r{display:flex;gap:10px;align-items:flex-start}
+article h3{flex:1;margin:0;font-size:18px;line-height:1.45;font-weight:700}
+.no{color:var(--ac);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+.bm{flex:none;width:44px;height:44px;margin:-9px -11px 0 0;display:grid;place-items:center;color:var(--mut)}
+.bm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bm[aria-pressed=true]{color:var(--star)}.bm[aria-pressed=true] svg{fill:currentColor}
+article p{margin:8px 0 0;white-space:pre-line}
+.tag{font-size:13px;color:var(--mut);margin:0 0 4px!important}
+article .m{color:var(--ac);font-weight:600;font-size:15px}
+details{margin-top:10px}summary{color:var(--ac);font-size:14px;font-weight:600;padding:8px 0;cursor:pointer}
+details p{margin:0;font-size:15px;color:var(--mut)}
+.src{margin-top:10px;display:flex;flex-direction:column}
+.src a{color:var(--mut);font-size:13px;line-height:1.5;padding:7px 0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.en{font-family:var(--serif);word-break:normal;line-height:1.7}
+.en h3{font-size:20px}.en .by{font:13px/1.5 var(--sans);color:var(--mut)}
+.en ul{margin:8px 0 0;padding-left:20px}.en li{margin:4px 0}.en .q{font-style:italic;font-size:18px}
+.ed{display:block;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}
+.ed b{font-size:17px}.ed span{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.ed .new{display:inline;color:var(--star);font-size:12px;font-weight:700;margin-left:8px}
+.date{font-size:14px;color:var(--mut);font-weight:600;margin:24px 0 0}
+.empty{padding:56px 0;text-align:center;color:var(--mut)}
+.btn{display:inline-block;margin-top:14px;min-height:44px;padding:8px 18px;border:1.5px solid var(--ac);color:var(--ac);border-radius:8px;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav div{max-width:720px;margin:0 auto;display:flex}
+nav button{flex:1;min-height:56px;font-size:14px;font-weight:600;color:var(--mut)}
+nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.foot{font-size:10px;color:var(--mut);text-align:center;margin:28px 0 0}
+</style></head><body>
+<header class="top"><div><div class="h"><h1 id="ti">데일리 뉴스</h1><button id="st" aria-live="polite"></button></div><div class="tabs" id="tabs" role="tablist"></div></div></header>
+<main id="m"></main>
+<nav><div><button data-v="read">브리핑</button><button data-v="list">회차</button><button data-v="marks">북마크</button></div></nav>
+<script>
+'use strict';
+const A=window.App||null, $=id=>document.getElementById(id);
+const SEC=[['stock','주식'],['politics','정치'],['world','세계'],['opinion','Deep Read']];
+const parse=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
+const store={
+  get(k,d){let s=null;try{s=A?A.load(k):localStorage.getItem('dn-'+k)}catch(e){}return parse(s,d)},
+  set(k,v){try{A?A.save(k,JSON.stringify(v)):localStorage.setItem('dn-'+k,JSON.stringify(v))}catch(e){}}
+};
+let index={editions:[]},view='read',tab='stock',cur=null,ed=null,marks=store.get('marks',[]),read=store.get('read',[]),pos={},syncing=false;
+const cache={};
+
+// ── 데이터: 앱에서는 기기에 저장된 파일, 웹에서는 직접 받아오기
+async function loadIndex(){
+  if(A)return parse(A.index(),{editions:[]});
+  try{const r=await fetch('index.json?t='+Date.now());if(!r.ok)throw 0;const j=await r.json();store.set('index',j);return j}
+  catch(e){return store.get('index',{editions:[]})}
+}
+async function loadEd(k){
+  const meta=index.editions.find(e=>e.key===k),rev=meta?meta.rev:'';
+  if(cache[k]&&cache[k].rev===rev)return cache[k];
+  let e=null;
+  if(A)e=parse(A.edition(k),null);
+  else try{const r=await fetch('editions/'+k+'.json?r='+rev);if(r.ok)e=await r.json()}catch(x){}
+  if(e)cache[k]=e;
+  return e;
+}
+
+// ── 화면 조각 (모든 글은 textContent로만 넣음)
+function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function links(s){
+  const d=el('div','src');
+  for(const l of s||[]){if(!/^https?:\/\//.test(l.u))continue;const a=el('a','',l.t);a.href=l.u;a.target='_blank';a.rel='noopener';d.append(a)}
+  return d;
+}
+function star(id,make){
+  const b=el('button','bm');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z" stroke-linejoin="round"/></svg>';
+  const paint=()=>{const on=marks.some(m=>m.id===id);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'북마크 해제':'북마크')};
+  b.onclick=()=>{const i=marks.findIndex(m=>m.id===id);if(i<0)marks.unshift(make());else marks.splice(i,1);store.set('marks',marks);paint()};
+  paint();return b;
+}
+function card(sec,it,no,from){
+  const en=sec==='opinion',a=el('article',en?'en':'');
+  if(from.tag)a.append(el('p','tag',from.tag));
+  if(it.tag)a.append(el('p','tag',it.tag));
+  const r=el('div','r'),h=el('h3');
+  if(no)h.append(el('span','no',no));
+  h.append(it.t);
+  const id=from.id||from.key+'|'+sec+'|'+it.t;
+  r.append(h,star(id,()=>({id,sec,it,label:from.label})));a.append(r);
+  if(en){
+    a.append(el('p','by',it.a),el('p','m',it.w),el('p','',it.b));
+    if((it.k||[]).length){const u=el('ul');it.k.forEach(k=>u.append(el('li','',k)));a.append(u)}
+    if(it.q)a.append(el('p','q','“'+it.q.replace(/^["“]|["”]$/g,'')+'”'));
+    a.append(links([{t:'Read the original',u:it.u}]));
+  }else{
+    a.append(el('p','',it.b));
+    if(it.m)a.append(el('p','m',it.m));
+    if(it.bg){const d=el('details');d.append(el('summary','',sec==='politics'?'배경·맥락 보기':'맥락 보기'),el('p','',it.bg));a.append(d)}
+    a.append(links(it.s));
+  }
+  return a;
+}
+function macro(s){
+  const out=[],m=s.macro,t=s.top3;
+  if(m){const b=el('section','box');b.append(el('h2','','거시 체크'));
+    m.lines.forEach(l=>{const k=el('div','kv');k.append(el('b','',l.k),l.v);b.append(k)});
+    if(m.change)b.append(el('p','mean','직전 대비: '+m.change));b.append(links(m.s));out.push(b)}
+  if(t){const b=el('section','box'),h=el('h2','','서학개미 순매수 TOP3');h.append(el('small','',t.period));b.append(h);
+    t.rows.forEach((r,i)=>{const k=el('div','kv'),d=el('div');d.append(el('strong','',(i+1)+'. '+r.n),el('span','amt',r.amt));k.append(d,r.b);b.append(k)});
+    if(t.flow)b.append(el('p','mean','흐름: '+t.flow));b.append(links(t.s));out.push(b)}
+  return out;
+}
+function empty(msg,btn,fn){const d=el('div','empty',msg);if(btn){d.append(el('br'));const b=el('button','btn',btn);b.onclick=fn;d.append(b)}return d}
+
+// ── 화면 그리기
+async function render(keep){
+  const y=keep?scrollY:(pos[view+tab+cur]||0),m=$('m'),out=[];
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('tabs').hidden=view!=='read'||!index.editions.length;$('tabs').style.display=$('tabs').hidden?'none':'';
+  if(view==='read'){
+    if(!index.editions.length){$('ti').textContent='데일리 뉴스';out.push(empty('아직 받은 회차가 없어요. 평일 아침·저녁에 새 회차가 올라와요.','새 회차 확인',sync))}
+    else{
+      if(!index.editions.some(e=>e.key===cur))cur=index.editions[0].key;
+      const want=cur;ed=await loadEd(cur);if(want!==cur||view!=='read')return;
+      const meta=index.editions.find(e=>e.key===cur);
+      $('ti').textContent=meta.label+' '+meta.edition;
+      if(!ed)out.push(empty('이 회차를 아직 받지 못했어요.','다시 받기',sync));
+      else{
+        if(!read.includes(cur)){read=[cur,...read].slice(0,30);store.set('read',read)}
+        const s=ed[tab]||{items:[]};
+        if(tab==='stock'){out.push(el('p','sum',ed.summary),...macro(s))}
+        s.items.forEach((it,i)=>out.push(card(tab,it,i+1,{key:cur,label:meta.label+' '+meta.edition})));
+        if(!s.items.length)out.push(empty('이번 회차에는 이 섹션이 없어요.'));
+        if(tab==='stock')out.push(el('p','foot','투자 판단은 본인 몫이며, 금융 자문이 아닙니다.'));
+      }
+    }
+  }else if(view==='list'){
+    $('ti').textContent='회차';let d='';
+    index.editions.forEach(e=>{
+      if(e.date!==d){d=e.date;out.push(el('p','date',e.label))}
+      const b=el('button','ed'),t=el('b','',e.edition+'판');b.append(t);
+      if(!read.includes(e.key))b.append(el('span','new','안 읽음'));
+      b.append(el('span','',e.summary));b.onclick=()=>open(e.key);out.push(b)});
+    if(!index.editions.length)out.push(empty('아직 받은 회차가 없어요.','새 회차 확인',sync));
+    else out.push(el('p','foot','지난 회차는 이틀이 지나면 지워져요. 북마크한 기사는 남아요.'));
+    if(A&&!A.notifOn())out.push(empty('새 회차 알림이 꺼져 있어요.','알림 켜기',()=>A.askNotif()));
+  }else{
+    $('ti').textContent='북마크';
+    marks.forEach(k=>out.push(card(k.sec,k.it,0,{id:k.id,label:k.label,tag:k.label+' · '+SEC.find(s=>s[0]===k.sec)[1]})));
+    if(!marks.length)out.push(empty('기사 제목 옆의 책갈피를 누르면 여기에 모여요.'));
+  }
+  out.push(el('p','foot','© 2026 유일한'));
+  m.replaceChildren(...out);scrollTo(0,y);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+}
+function go(v,t){pos[view+tab+cur]=scrollY;view=v;if(t)tab=t;return render()}
+function open(k){pos[view+tab+cur]=scrollY;cur=k;view='read';tab='stock';pos['readstock'+k]=0;return render()}
+window.openEdition=async k=>{index=await loadIndex();if(index.editions.some(e=>e.key===k))open(k)};
+window.onBack=()=>{if(view!=='read'){go('read');return true}if(tab!=='stock'){go('read','stock');return true}return false};
+window.onNotifChanged=()=>{if(view==='list')render(true)};
+
+function status(s){$('st').textContent=s}
+function stamp(){const u=index.updated;if(!u)return status('새로고침');const d=new Date(u*1000);status('업로드 '+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+async function sync(){
+  if(syncing)return;syncing=true;status('확인 중…');
+  if(A)A.sync();else window.onSync(true);
+}
+window.onSync=async ok=>{
+  const top=index.editions[0]&&index.editions[0].key,before=JSON.stringify(index);
+  index=await loadIndex();syncing=false;
+  if(ok)stamp();else status('오프라인 · 다시 확인');
+  const now=index.editions[0]&&index.editions[0].key;
+  // 맨 최신 회차를 막 연 상태면 새 회차로, 읽는 중이면 그대로 두고 회차 탭에만 표시
+  if(now!==top&&(!top||scrollY<80&&cur===top&&view==='read')){cur=now;tab='stock'}
+  if(JSON.stringify(index)!==before||!index.editions.length)render(true);
+};
+SEC.forEach(([k,n])=>{const b=el('button','',n);b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{if(tab===k)scrollTo(0,0);else go('read',k)};$('tabs').append(b)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view===b.dataset.v?scrollTo(0,0):go(b.dataset.v));
+$('st').onclick=sync;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+(async()=>{if(A)index=await loadIndex();const k=A&&A.startKey();if(k&&index.editions.some(e=>e.key===k))cur=k;await render();sync()})();
+</script>
+</body></html>
+<!--END-->

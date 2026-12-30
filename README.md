@@ -1,0 +1,9 @@
+# 데일리 뉴스
+
+평일 아침·저녁 예약 작업이 뉴스 30선 + Deep Read를 정리해 `editions/`에 JSON으로 올리고, 안드로이드 앱이 받아서 보여 준다.
+
+- `index.html` 앱 화면. 고치면 `<meta name="build">` 숫자를 1 올린다. 앱이 새 화면을 받아 다음 실행부터 쓴다(재설치 불필요).
+- `index.json` 회차 목록 / `editions/` 회차 본문(이틀 지나면 삭제) / `seen.json` 최근 7일 제목(중복 방지)
+- `tools/publish.py 회차.json --push` 회차를 검사하고 올린다. 위 세 가지는 직접 고치지 않는다.
+- `android/` 앱 소스와 `build.sh`. 알림·저장 같은 기기 기능을 고칠 때만 다시 빌드한다.
+- `daily-news.apk` 설치 파일
