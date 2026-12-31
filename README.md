@@ -8,3 +8,4 @@
 - 앱은 평일 08:30·20:30에 한 번씩, 그리고 열 때마다 새 회차를 확인한다(`android/.../Schedule.java`).
 - `android/` 앱 소스와 `build.sh`. 알림·저장 같은 기기 기능을 고칠 때만 다시 빌드한다.
 - `daily-news.apk` 설치 파일
+- `calendar.json` 주요 일정 표(금리·지표·실적). `tools/publish.py --cal 조각.json --push`로 바뀐 것만 합친다. 형식은 `tools/calendar_store.py` 맨 위 설명을 본다. 지난 일정은 7일 뒤 지워진다. `--todo`는 결과를 채울 일정을 보여 준다.

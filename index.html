@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="build" content="3">
+<meta name="build" content="4">
 <title>데일리 뉴스</title>
 <style>
 :root{--bg:#fff;--soft:#f4f5f7;--fg:#16191f;--mut:#646b78;--line:#e2e5ea;--ac:#1f4e8c;--star:#d0342c;
@@ -31,12 +31,8 @@ h1{font-size:22px;line-height:1.3;margin:0;font-weight:800}
 .kv strong{font-weight:700}.kv .amt{color:var(--ac);font-weight:700;margin-left:6px}
 .mean{margin:8px 0 0;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
 article{padding:22px 0;border-bottom:1px solid var(--line)}
-article .r{display:flex;gap:10px;align-items:flex-start}
-article h3{flex:1;margin:0;font-size:18px;line-height:1.45;font-weight:700}
+article h3{margin:0;font-size:18px;line-height:1.45;font-weight:700}
 .no{color:var(--ac);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
-.bm{flex:none;width:44px;height:44px;margin:-9px -11px 0 0;display:grid;place-items:center;color:var(--mut)}
-.bm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}
-.bm[aria-pressed=true]{color:var(--star)}.bm[aria-pressed=true] svg{fill:currentColor}
 article p{margin:8px 0 0;white-space:pre-line}
 .tag{font-size:13px;color:var(--mut);margin:0 0 4px!important}
 article .m{color:var(--ac);font-weight:600;font-size:15px}
@@ -54,21 +50,34 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px s
 nav div{max-width:720px;margin:0 auto;display:flex}
 nav button{flex:1;min-height:56px;font-size:14px;font-weight:600;color:var(--mut)}
 nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.cal{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.cal caption{text-align:left;font-weight:700;font-size:16px;padding:14px 0 6px}
+.cal th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--line)}
+.cal td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cal th+th,.cal td+td{padding-left:10px}
+.cal small{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:2px}
+.cal .t{width:50px;color:var(--mut);white-space:nowrap}
+.cal .v{text-align:right;width:1%;white-space:nowrap}.cal .v b{font-weight:700}.cal .nx{text-align:right;width:27%;min-width:86px;white-space:nowrap}
+.cal .day td{padding:20px 0 6px;font-weight:700;border-bottom:2px solid var(--fg)}
+.cal .day span{color:var(--ac);margin-left:8px;font-size:13px}
+.cal a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.cal i{font-style:normal;font-size:12px;color:var(--star);margin-left:6px;white-space:nowrap}
 .foot{font-size:10px;color:var(--mut);text-align:center;margin:28px 0 0}
 </style></head><body>
 <header class="top"><div><div class="h"><h1 id="ti">데일리 뉴스</h1><button id="st" aria-live="polite"></button></div><div class="tabs" id="tabs" role="tablist"></div></div></header>
 <main id="m"></main>
-<nav><div><button data-v="read">브리핑</button><button data-v="list">회차</button><button data-v="marks">북마크</button></div></nav>
+<nav><div><button data-v="read">브리핑</button><button data-v="list">회차</button><button data-v="cal">일정</button></div></nav>
 <script>
 'use strict';
 const A=window.App||null, $=id=>document.getElementById(id);
 const SEC=[['stock','주식'],['politics','정치'],['world','세계']];
+const TABS={read:SEC,cal:[['all','전체'],['금리','금리'],['지표','지표'],['실적','실적']]};
 const parse=(s,d)=>{try{const v=JSON.parse(s);return v==null?d:v}catch(e){return d}};
 const store={
   get(k,d){let s=null;try{s=A?A.load(k):localStorage.getItem('dn-'+k)}catch(e){}return parse(s,d)},
   set(k,v){try{A?A.save(k,JSON.stringify(v)):localStorage.setItem('dn-'+k,JSON.stringify(v))}catch(e){}}
 };
-let index={editions:[]},view='read',tab='stock',cur=null,ed=null,marks=store.get('marks',[]).filter(k=>SEC.some(s=>s[0]===k.sec)),read=store.get('read',[]),pos={},syncing=false;
+let index={editions:[]},view='read',tab='stock',cur=null,ed=null,ct='all',more=false,read=store.get('read',[]),pos={},syncing=false;
 const cache={};
 
 // ── 데이터: 앱에서는 기기에 저장된 파일, 웹에서는 직접 받아오기
@@ -94,21 +103,14 @@ function links(s){
   for(const l of s||[]){if(!/^https?:\/\//.test(l.u))continue;const a=el('a','',l.t);a.href=l.u;a.target='_blank';a.rel='noopener';d.append(a)}
   return d;
 }
-function star(id,make){
-  const b=el('button','bm');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.6-6 4.6z" stroke-linejoin="round"/></svg>';
-  const paint=()=>{const on=marks.some(m=>m.id===id);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'북마크 해제':'북마크')};
-  b.onclick=()=>{const i=marks.findIndex(m=>m.id===id);if(i<0)marks.unshift(make());else marks.splice(i,1);store.set('marks',marks);paint()};
-  paint();return b;
-}
-function card(sec,it,no,from){
+const T=()=>view==='cal'?ct:tab, at=()=>view+T()+(view==='read'?cur:'');
+function card(sec,it,no){
   const a=el('article');
-  if(from.tag)a.append(el('p','tag',from.tag));
   if(it.tag)a.append(el('p','tag',it.tag));
-  const r=el('div','r'),h=el('h3');
+  const h=el('h3');
   if(no)h.append(el('span','no',no));
   h.append(it.t);
-  const id=from.id||from.key+'|'+sec+'|'+it.t;
-  r.append(h,star(id,()=>({id,sec,it,label:from.label})));a.append(r);
+  a.append(h);
   a.append(el('p','',it.b));
   if(it.m)a.append(el('p','m',it.m));
   if(it.bg){const d=el('details');d.append(el('summary','',sec==='politics'?'배경·맥락 보기':'맥락 보기'),el('p','',it.bg));a.append(d)}
@@ -125,13 +127,53 @@ function macro(s){
     if(t.flow)b.append(el('p','mean','흐름: '+t.flow));b.append(links(t.s));out.push(b)}
   return out;
 }
+// ── 주요 일정 표 (index.json의 cal)
+const kday=ms=>new Date(ms+9*36e5).toISOString().slice(0,10);
+const md=d=>+d.slice(5,7)+'/'+ +d.slice(8)+'('+'일월화수목금토'[new Date(d+'T00:00Z').getUTCDay()]+')';
+const dd=d=>{const n=Math.round((Date.parse(d)-Date.parse(kday(Date.now())))/864e5);return n?n>0?'D-'+n:-n+'일 전':'오늘'};
+function src(n,u){if(!/^https:\/\//.test(u||''))return document.createTextNode(n);const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';return a}
+function td(c,...k){const n=el('td',c);n.append(...k.filter(x=>x!=null&&x!==''));return n}
+function table(cap,heads){const t=el('table','cal'),b=el('tbody');if(cap)t.append(el('caption','',cap));
+  if(heads){const h=el('thead'),r=el('tr');heads.forEach(([x,c])=>{const n=el('th',c,x);n.scope='col';r.append(n)});h.append(r);t.append(h)}t.append(b);return[t,b]}
+function numbers(cap,rows,evs,today){
+  const [t,b]=table(cap,[['',''],['최근 수치','v'],['다음 발표','nx']]);
+  rows.forEach(x=>{const r=el('tr'),n=evs.find(e=>e.d>=today&&!e.r&&!e.dt&&(e.i||[]).includes(x.id));
+    r.append(td('',src(x.n,x.u),x.p?el('small','',x.p):''),td('v',el('b','',x.v),x.ref?el('small','',x.ref):''),
+      n?td('nx',md(n.d),el('small','',[dd(n.d),n.t].filter(Boolean).join(' · '))):td('nx',el('small','','날짜 확인 중')));b.append(r)});
+  return t;
+}
+function schedule(evs,vals){
+  const [t,b]=table();let g='';
+  evs.forEach(e=>{const k=e.dt||e.d;
+    if(k!==g){g=k;const r=el('tr','day'),c=el('td','',e.dt||md(e.d));c.colSpan=3;c.append(el('span','',e.dt?'날짜 미정':dd(e.d)));r.append(c);b.append(r)}
+    const r=el('tr'),name=td('',src(e.n,e.u)),pv=(e.i||[]).map(i=>vals[i]).filter(Boolean);
+    if(e.st==='예상'&&!e.dt)name.append(el('i','','예상일'));if(e.x)name.append(el('small','',e.x));
+    r.append(td('t',e.t||'–'),name,e.r?td('v',el('b','',e.r),el('small','','결과')):
+      pv.length?td('v',pv[0].v,...pv.slice(1).map(p=>el('small','',(p.k||p.n)+' '+p.v)),el('small','','직전')):td('v'));
+    b.append(r)});
+  return t;
+}
+function calendar(){
+  const c=index.cal,out=[];
+  if(!c||!c.events)return[empty('아직 받은 일정이 없습니다.','다시 받기',sync)];
+  const today=kday(Date.now()),far=kday(Date.now()+45*864e5),vals={},all=c.events.filter(e=>ct==='all'||e.c===ct);
+  [...c.rates,...c.inds].forEach(x=>vals[x.id]=x);
+  if(ct==='금리')out.push(numbers('기준금리',c.rates,c.events,today));
+  if(ct==='지표')out.push(numbers('주요 지표',c.inds,c.events,today));
+  const next=all.filter(e=>e.d>=today),near=next.filter(e=>e.d<=far),later=next.filter(e=>e.d>far),past=all.filter(e=>e.d<today).reverse();
+  if(near.length)out.push(schedule(near,vals));else out.push(empty('45일 안에 예정된 일정이 없습니다.'));
+  if(later.length){if(more)out.push(schedule(later,vals));else{const p=el('p'),b=el('button','btn','이후 일정 '+later.length+'건 보기');b.onclick=()=>{more=true;render(true)};p.append(b);out.push(p)}}
+  if(past.length){const d=el('details');d.append(el('summary','','지난 7일 일정과 결과'),schedule(past,vals));out.push(d)}
+  out.push(el('p','foot','시각은 한국 시간입니다. 이름을 누르면 출처가 열립니다. 일정은 발표 기관 사정으로 바뀔 수 있습니다.'));
+  return out;
+}
 function empty(msg,btn,fn){const d=el('div','empty',msg);if(btn){d.append(el('br'));const b=el('button','btn',btn);b.onclick=fn;d.append(b)}return d}
 
 // ── 화면 그리기
 async function render(keep){
-  const y=keep?scrollY:(pos[view+tab+cur]||0),m=$('m'),out=[];
+  const y=keep?scrollY:(pos[at()]||0),m=$('m'),out=[];
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('tabs').hidden=view!=='read'||!index.editions.length;$('tabs').style.display=$('tabs').hidden?'none':'';
+  $('tabs').hidden=!TABS[view]||view==='read'&&!index.editions.length;$('tabs').style.display=$('tabs').hidden?'none':'';
   if(view==='read'){
     if(!index.editions.length){$('ti').textContent='데일리 뉴스';out.push(empty('아직 받은 회차가 없습니다. 평일 아침·저녁에 새 회차가 올라옵니다.','새 회차 확인',sync))}
     else{
@@ -144,7 +186,7 @@ async function render(keep){
         if(!read.includes(cur)){read=[cur,...read].slice(0,30);store.set('read',read)}
         const s=ed[tab]||{items:[]};
         if(tab==='stock'){out.push(el('p','sum',ed.summary),...macro(s))}
-        s.items.forEach((it,i)=>out.push(card(tab,it,i+1,{key:cur,label:meta.label+' '+meta.edition})));
+        s.items.forEach((it,i)=>out.push(card(tab,it,i+1)));
         if(!s.items.length)out.push(empty('이번 회차에는 이 섹션이 없습니다.'));
         if(tab==='stock')out.push(el('p','foot','투자 판단은 본인 몫이며, 금융 자문이 아닙니다.'));
       }
@@ -157,21 +199,19 @@ async function render(keep){
       if(!read.includes(e.key))b.append(el('span','new','안 읽음'));
       b.append(el('span','',e.summary));b.onclick=()=>open(e.key);out.push(b)});
     if(!index.editions.length)out.push(empty('아직 받은 회차가 없습니다.','새 회차 확인',sync));
-    else out.push(el('p','foot','지난 회차는 이틀이 지나면 지워집니다. 북마크한 기사는 남습니다.'));
+    else out.push(el('p','foot','지난 회차는 이틀이 지나면 지워집니다.'));
     if(A&&!A.notifOn())out.push(empty('새 회차 알림이 꺼져 있습니다.','알림 켜기',()=>A.askNotif()));
-  }else{
-    $('ti').textContent='북마크';
-    marks.forEach(k=>out.push(card(k.sec,k.it,0,{id:k.id,label:k.label,tag:k.label+' · '+SEC.find(s=>s[0]===k.sec)[1]})));
-    if(!marks.length)out.push(empty('기사 제목 옆의 책갈피를 누르면 여기에 모입니다.'));
-  }
+  }else{$('ti').textContent='주요 일정';out.push(...calendar())}
   out.push(el('p','foot','© 2026 유일한'));
   m.replaceChildren(...out);scrollTo(0,y);
-  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  if($('tabs').dataset.v!==view&&TABS[view]){$('tabs').dataset.v=view;$('tabs').replaceChildren(...TABS[view].map(([k,n])=>{
+    const b=el('button','',n);b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{if(T()===k)scrollTo(0,0);else go(view,k)};return b}))}
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===T()));
 }
-function go(v,t){pos[view+tab+cur]=scrollY;view=v;if(t)tab=t;return render()}
-function open(k){pos[view+tab+cur]=scrollY;cur=k;view='read';tab='stock';pos['readstock'+k]=0;return render()}
+function go(v,t){pos[at()]=scrollY;view=v;if(t){if(v==='cal')ct=t;else tab=t}return render()}
+function open(k){pos[at()]=scrollY;cur=k;view='read';tab='stock';pos['readstock'+k]=0;return render()}
 window.openEdition=async k=>{index=await loadIndex();if(index.editions.some(e=>e.key===k))open(k)};
-window.onBack=()=>{if(view!=='read'){go('read');return true}if(tab!=='stock'){go('read','stock');return true}return false};
+window.onBack=()=>{if(view==='cal'&&ct!=='all'){go('cal','all');return true}if(view!=='read'){go('read');return true}if(tab!=='stock'){go('read','stock');return true}return false};
 window.onNotifChanged=()=>{if(view==='list')render(true)};
 
 function status(s){$('st').textContent=s}
@@ -189,27 +229,26 @@ window.onSync=async ok=>{
   if(now!==top&&(!top||scrollY<80&&cur===top&&view==='read')){cur=now;tab='stock'}
   if(JSON.stringify(index)!==before||!index.editions.length)render(true);
 };
-SEC.forEach(([k,n])=>{const b=el('button','',n);b.dataset.t=k;b.setAttribute('role','tab');b.onclick=()=>{if(tab===k)scrollTo(0,0);else go('read',k)};$('tabs').append(b)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view===b.dataset.v?scrollTo(0,0):go(b.dataset.v));
 $('st').onclick=sync;
 
 // ── 옆으로 밀어 섹션 넘기기 (화면 맨 가장자리는 폰의 뒤로가기 제스처라 비워 둠)
 (()=>{
   const m=$('m'),still=matchMedia('(prefers-reduced-motion:reduce)');let x0,y0,t0,dx=0,on=0; // on: 0 대기, 1 가로, -1 무시
-  const at=d=>SEC[SEC.findIndex(s=>s[0]===tab)+d];
+  const to=d=>TABS[view][TABS[view].findIndex(s=>s[0]===T())+d];
   const put=(x,ms)=>{m.style.transition=ms?'transform '+ms+'ms ease-out,opacity '+ms+'ms':'none';m.style.transform=x?'translateX('+x+'px)':''};
   m.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;
-    on=view!=='read'||!ed||e.touches.length>1||x0<24||x0>innerWidth-24?-1:0},{passive:true});
+    on=!TABS[view]||view==='read'&&!ed||e.touches.length>1||x0<24||x0>innerWidth-24?-1:0},{passive:true});
   m.addEventListener('touchmove',e=>{
     if(on<0)return;const t=e.touches[0],x=t.clientX-x0,y=t.clientY-y0;
     if(!on){if(Math.abs(x)<10&&Math.abs(y)<10)return;on=Math.abs(x)>Math.abs(y)*1.3?1:-1;if(on<0)return}
-    dx=x;if(!still.matches)put(at(x<0?1:-1)?x:x/4);
+    dx=x;if(!still.matches)put(to(x<0?1:-1)?x:x/4);
   },{passive:true});
   const end=async cancel=>{
     if(on!==1)return;on=-1;
-    const d=dx<0?1:-1,n=at(d),fast=Math.abs(dx)>30&&Date.now()-t0<250;
+    const d=dx<0?1:-1,n=to(d),fast=Math.abs(dx)>30&&Date.now()-t0<250;
     if(cancel||!n||!(fast||Math.abs(dx)>innerWidth*.25))return put(0,160);
-    await go('read',n[0]);
+    await go(view,n[0]);
     if(still.matches)return put(0);
     put(d*innerWidth*.5);m.getBoundingClientRect();put(0,180);
   };
