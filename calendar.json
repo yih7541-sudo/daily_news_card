@@ -166,6 +166,15 @@
    "t": "10:00"
   },
   {
+   "id": "mk-usopen",
+   "d": "2027-01-04",
+   "t": "23:30",
+   "c": "기타",
+   "n": "뉴욕증시 새해 첫 거래일",
+   "st": "확정",
+   "u": "https://abcnews.com/Business/wireStory/major-us-stock-indexes-fared-thursday-12312026-139288967"
+  },
+  {
    "id": "ismm-2027-01",
    "d": "2027-01-06",
    "c": "지표",
@@ -1719,5 +1728,5 @@
    ]
   }
  ],
- "updated": 1798730220
+ "updated": 1798757458
 }
