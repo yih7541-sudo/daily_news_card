@@ -153,8 +153,19 @@
    "c": "지표",
    "n": "한국 12월·연간 수출입 동향",
    "st": "확정",
-   "u": "https://www.vlsi.kr/ko/semiconductor-week-ahead-dec-28-jan-1-2026-ko/",
-   "t": "09:00"
+   "u": "https://www.etoday.co.kr/news/view/2667569",
+   "t": "09:00",
+   "r": "12월 수출 1,413억 달러(+103.3%), 연간 1조 1,931억 달러"
+  },
+  {
+   "id": "tsladel-26q4",
+   "d": "2027-01-02",
+   "dt": "1월 2일 전후",
+   "c": "실적",
+   "n": "테슬라 4분기 차량 인도량",
+   "st": "예상",
+   "x": "증권가 전망 약 48만~51만 대, 1년 전 41만 8,227대",
+   "u": "https://teslanewswire.com/articles/tesla-q4-2026-delivery-estimates-deutsche-bank-495000-ubs-485000-piper-sandler-482500-consensus-dec-2026"
   },
   {
    "id": "mk-open",
@@ -268,7 +279,8 @@
    "u": "https://www.sedaily.com/article/20107758",
    "i": [
     "bok"
-   ]
+   ],
+   "x": "동결 전망이 우세합니다(1/1 보도)"
   },
   {
    "id": "mk-kropt",
@@ -1728,5 +1740,5 @@
    ]
   }
  ],
- "updated": 1798757458
+ "updated": 1798811552
 }
